@@ -197,6 +197,31 @@ export!(IniParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        IniParser::process(source.to_string(), "ini".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        IniParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("settings.ini", "", "ini"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "ini",
+        language_ids: ["ini"],
+        samples: [
+            &IniParser::example("ini".to_string()).old,
+            &IniParser::example("ini".to_string()).new,
+        ],
+        exported_grammar_id: IniParser::grammar_id,
+        exported_language_ids: IniParser::language_ids,
+    }
     use intentumdiff_plugin_sdk::tree::SemanticNode;
 
     fn labels_by_type(node: &SemanticNode, node_type: &str, out: &mut Vec<String>) {
